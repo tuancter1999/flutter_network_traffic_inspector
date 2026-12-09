@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-and-test:
+    name: Flutter ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Lowest supported version — must match `environment.flutter` in pubspec.yaml.
+          - label: "3.27.0 (minimum)"
+            flutter-version: "3.27.0"
+          # Latest stable — catches new deprecations and breaking changes early.
+          - label: "stable (latest)"
+            flutter-version: ""
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ matrix.flutter-version }}
+          cache: true
+
+      - name: Print Flutter version
+        run: flutter --version
+
+      - name: Install dependencies (package)
+        run: flutter pub get
+
+      - name: Install dependencies (example)
+        working-directory: example
+        run: flutter pub get
+
+      - name: Analyze (package + example)
+        run: flutter analyze
+
+      - name: Test (package)
+        # The package has no test/ directory yet; this step runs once one is added.
+        run: |
+          if [ -d test ]; then
+            flutter test
+          else
+            echo "No test/ directory in the package yet — skipping."
+          fi
+
+      - name: Test (example)
+        working-directory: example
+        run: flutter test

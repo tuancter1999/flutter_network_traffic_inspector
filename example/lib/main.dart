@@ -273,8 +273,8 @@ class _StatusChip extends StatelessWidget {
       label: Text(connected ? 'Connected' : 'Disconnected'),
       side: BorderSide.none,
       backgroundColor: connected
-          ? Colors.green.withOpacity(0.1)
-          : Colors.grey.withOpacity(0.1),
+          ? Colors.green.withValues(alpha: 0.1)
+          : Colors.grey.withValues(alpha: 0.1),
     );
   }
 }
