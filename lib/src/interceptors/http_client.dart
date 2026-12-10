@@ -1,6 +1,5 @@
-import 'dart:convert';
-import 'dart:typed_data';
 import 'package:http/http.dart' as http;
+import '../network/captured_body.dart';
 import '../network/network_debug_bus.dart';
 
 /// A drop-in [http.BaseClient] wrapper that logs every request/response into
@@ -32,7 +31,7 @@ class DebugHttpClient extends http.BaseClient {
         method: request.method,
         uri: request.url,
         headers: Map<String, dynamic>.from(request.headers),
-        body: request is http.Request ? request.body : null,
+        body: _captureRequestBody(request),
       ),
     );
 
@@ -45,8 +44,9 @@ class DebugHttpClient extends http.BaseClient {
         id,
         response: NetworkResponse(
           statusCode: streamed.statusCode,
-          // headers: Map<String, dynamic>.from(streamed.headers),
-          body: _decodeBody(bytes, streamed.headers),
+          // Raw bytes: only the part that is kept gets decoded.
+          body: _bus.captureBody(bytes,
+              contentType: _contentType(streamed.headers)),
         ),
         durationMs: duration,
       );
@@ -77,17 +77,37 @@ class DebugHttpClient extends http.BaseClient {
     super.close();
   }
 
-  static dynamic _decodeBody(Uint8List bytes, Map<String, String> headers) {
-    if (bytes.isEmpty) return null;
-    try {
-      final contentType = headers['content-type'] ?? '';
-      final str = utf8.decode(bytes);
-      if (contentType.contains('application/json')) {
-        return jsonDecode(str);
-      }
-      return str;
-    } catch (_) {
-      return bytes;
+  CapturedBody _captureRequestBody(http.BaseRequest request) {
+    final contentType = _contentType(request.headers);
+    if (request is http.Request) {
+      return _bus.captureBody(request.bodyBytes, contentType: contentType);
     }
+    if (request is http.MultipartRequest) {
+      return _bus.captureBody(
+        {
+          'fields': request.fields,
+          'files': [
+            for (final file in request.files)
+              {
+                'field': file.field,
+                'filename': file.filename,
+                'length': file.length,
+                'contentType': file.contentType.toString(),
+              },
+          ],
+        },
+        contentType: contentType,
+        kind: BodyKind.form,
+      );
+    }
+    // StreamedRequest and custom requests: the body is a one-shot stream.
+    return CapturedBody.notCaptured(BodyKind.stream, contentType: contentType);
+  }
+
+  static String? _contentType(Map<String, String> headers) {
+    for (final entry in headers.entries) {
+      if (entry.key.toLowerCase() == 'content-type') return entry.value;
+    }
+    return null;
   }
 }
