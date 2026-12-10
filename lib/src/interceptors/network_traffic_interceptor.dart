@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import '../helpers/network_traffic_helper.dart';
 import '../network/network_debug_bus.dart';
 
 /// [NetworkTrafficInterceptor] that feeds HTTP requests/responses into [NetworkDebugBus].

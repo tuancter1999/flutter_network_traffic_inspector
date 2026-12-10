@@ -41,8 +41,8 @@ class __WsInspectorLogsState extends State<_WsInspectorLogs> {
               final items = widget.debugBus.ws.where((e) {
                 final matchesStatus = switch (_filter) {
                   _WsFilter.all => true,
-                  _WsFilter.success => e.type != 'error',
-                  _WsFilter.error => e.type == 'error',
+                  _WsFilter.success => e.type != WsEventType.error,
+                  _WsFilter.error => e.type == WsEventType.error,
                 };
                 if (!matchesStatus) return false;
 
@@ -108,7 +108,7 @@ class __WsInspectorLogsState extends State<_WsInspectorLogs> {
           hoverColor: Colors.transparent,
           title: Row(
             children: [
-              _pill(e.type.toUpperCase(), typeColor),
+              _pill(e.type.name.toUpperCase(), typeColor),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -157,26 +157,15 @@ class __WsInspectorLogsState extends State<_WsInspectorLogs> {
     );
   }
 
-  Color _wsTypeColor(String type) {
-    switch (type) {
-      case 'send':
-        return Colors.orangeAccent;
-      case 'recv':
-        return Colors.lightBlueAccent;
-      case 'connect':
-        return Colors.greenAccent;
-      case 'close':
-        return Colors.white70;
-      case 'error':
-        return Colors.redAccent;
-      case 'sub':
-        return Colors.purpleAccent;
-      case 'unsub':
-        return Colors.pinkAccent;
-      default:
-        return Colors.white70;
-    }
-  }
+  Color _wsTypeColor(WsEventType type) => switch (type) {
+    WsEventType.send => Colors.orangeAccent,
+    WsEventType.recv => Colors.lightBlueAccent,
+    WsEventType.connect => Colors.greenAccent,
+    WsEventType.close => Colors.white70,
+    WsEventType.error => Colors.redAccent,
+    WsEventType.sub => Colors.purpleAccent,
+    WsEventType.unsub => Colors.pinkAccent,
+  };
 
   void _onSearchChange() {
     setState(() {

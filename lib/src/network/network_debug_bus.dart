@@ -63,11 +63,14 @@ class NetworkTrafficEntry {
   int? get statusCode => response?.statusCode;
 }
 
+/// Kind of a [WsLogEvent].
+enum WsEventType { connect, send, recv, close, error, sub, unsub }
+
 /// Represents a single WebSocket event captured by [NetworkDebugBus].
 class WsLogEvent {
   final DateTime time;
   final String url;
-  final String type;
+  final WsEventType type;
   final Object? data;
   final Object? originalData;
 
@@ -148,7 +151,7 @@ class NetworkDebugBus extends ChangeNotifier implements ValueListenable<NetworkD
 
   void addWs(WsLogEvent event) {
     bool shouldRecord = true;
-    if (event.type == 'recv' || event.type == 'send') {
+    if (event.type == WsEventType.recv || event.type == WsEventType.send) {
       final data = event.data;
       if (data is String) {
         final lower = data.toLowerCase();

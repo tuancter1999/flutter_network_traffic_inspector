@@ -16,7 +16,7 @@ class _WsEntryDetailSheetState extends State<WsEntryDetailSheet> {
   Widget build(BuildContext context) {
     final e = widget.event;
     final info = <String, String>{
-      'Type': e.type.toUpperCase(),
+      'Type': e.type.name.toUpperCase(),
       'URL': e.url,
       'Time': widget.event.time.toLocal().toString(),
     };

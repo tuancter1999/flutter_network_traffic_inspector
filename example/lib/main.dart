@@ -97,25 +97,25 @@ class _HomePageState extends State<_HomePage> {
     try {
       final ws = await WebSocket.connect(_wsUrl);
       // Log the successful connection.
-      networkDebugBus.addWs(WsLogEvent(DateTime.now(), _wsUrl, 'connect'));
+      networkDebugBus.addWs(WsLogEvent(DateTime.now(), _wsUrl, WsEventType.connect));
 
       ws.listen(
         (data) {
           // Log every incoming message.
           networkDebugBus.addWs(
-            WsLogEvent(DateTime.now(), _wsUrl, 'recv', data: data),
+            WsLogEvent(DateTime.now(), _wsUrl, WsEventType.recv, data: data),
           );
         },
         onError: (Object error) {
           networkDebugBus.addWs(
-            WsLogEvent(DateTime.now(), _wsUrl, 'error',
+            WsLogEvent(DateTime.now(), _wsUrl, WsEventType.error,
                 data: error.toString()),
           );
           if (mounted) setState(() => _socket = null);
         },
         onDone: () {
           // Log the close event (fires whether we close or the server does).
-          networkDebugBus.addWs(WsLogEvent(DateTime.now(), _wsUrl, 'close'));
+          networkDebugBus.addWs(WsLogEvent(DateTime.now(), _wsUrl, WsEventType.close));
           if (mounted) setState(() => _socket = null);
         },
       );
@@ -123,7 +123,7 @@ class _HomePageState extends State<_HomePage> {
       setState(() => _socket = ws);
     } catch (e) {
       networkDebugBus.addWs(
-        WsLogEvent(DateTime.now(), _wsUrl, 'error', data: e.toString()),
+        WsLogEvent(DateTime.now(), _wsUrl, WsEventType.error, data: e.toString()),
       );
     }
   }
@@ -134,7 +134,7 @@ class _HomePageState extends State<_HomePage> {
     _socket!.add(payload);
     // Log the outgoing message immediately after sending.
     networkDebugBus.addWs(
-      WsLogEvent(DateTime.now(), _wsUrl, 'send', data: payload),
+      WsLogEvent(DateTime.now(), _wsUrl, WsEventType.send, data: payload),
     );
   }
 
@@ -144,7 +144,7 @@ class _HomePageState extends State<_HomePage> {
         '{"event":"greeting","payload":{"text":"Hello","from":"flutter"}}';
     _socket!.add(payload);
     networkDebugBus.addWs(
-      WsLogEvent(DateTime.now(), _wsUrl, 'send', data: payload),
+      WsLogEvent(DateTime.now(), _wsUrl, WsEventType.send, data: payload),
     );
   }
 

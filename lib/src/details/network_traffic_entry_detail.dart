@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'widgets/detail_common.dart';
 import '../network/network_debug_bus.dart';
@@ -79,6 +80,24 @@ class _NetworkTrafficEntryDetailState extends State<NetworkTrafficEntryDetail> {
         const SizedBox(height: 12),
         const DebugSectionTitle('Request Body'),
         DebugCodeBlock(text: NetworkTrafficHelper.toPrettyJson(requestData), filter: ''),
+        const SizedBox(height: 12),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: OutlinedButton.icon(
+            onPressed: () => Clipboard.setData(
+              ClipboardData(text: NetworkTrafficHelper.toCurl(entry.request)),
+            ),
+            icon: const Icon(Icons.copy_rounded, size: 16),
+            label: const Text('Copy cURL'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.black,
+              side: const BorderSide(color: Colors.black26),
+              shape: const StadiumBorder(),
+              visualDensity: VisualDensity.compact,
+          
+            ),
+          ),
+        ),
         const SizedBox(height: 12),
         const DebugSectionTitle('Response'),
         DebugCodeBlock(text: NetworkTrafficHelper.toPrettyJson(responseData), filter: ''),
