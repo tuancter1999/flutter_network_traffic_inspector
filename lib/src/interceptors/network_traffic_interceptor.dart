@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import '../helpers/network_traffic_helper.dart';
+import '../network/captured_body.dart';
 import '../network/network_debug_bus.dart';
 
 /// [NetworkTrafficInterceptor] that feeds HTTP requests/responses into [NetworkDebugBus].
@@ -23,7 +23,7 @@ class NetworkTrafficInterceptor extends Interceptor {
         method: options.method,
         uri: options.uri,
         headers: Map<String, dynamic>.from(options.headers),
-        body: options.data,
+        body: _captureRequestBody(options),
       ),
     );
     options.extra['__debug_id'] = id;
@@ -42,7 +42,7 @@ class NetworkTrafficInterceptor extends Interceptor {
         id,
         response: NetworkResponse(
           statusCode: response.statusCode ?? 0,
-          body: response.data,
+          body: _captureResponseBody(response),
         ),
         durationMs: duration,
       );
@@ -62,7 +62,7 @@ class NetworkTrafficInterceptor extends Interceptor {
         response: err.response != null
         ? NetworkResponse(
           statusCode: err.response!.statusCode ?? 0,
-          body: err.response!.data,
+          body: _captureResponseBody(err.response!),
         )
         : null,
         errorMessage: err.message,
@@ -71,4 +71,41 @@ class NetworkTrafficInterceptor extends Interceptor {
     }
     super.onError(err, handler);
   }
+
+  CapturedBody _captureRequestBody(RequestOptions options) {
+    final data = options.data;
+    final contentType = options.contentType ??
+        options.headers[Headers.contentTypeHeader]?.toString();
+    if (data is FormData) {
+      return _bus.captureBody(_describeFormData(data),
+          contentType: contentType, kind: BodyKind.form);
+    }
+    return _bus.captureBody(data, contentType: contentType);
+  }
+
+  CapturedBody _captureResponseBody(Response<dynamic> response) {
+    final contentType = response.headers.value(Headers.contentTypeHeader);
+    final data = response.data;
+    if (data is ResponseBody) {
+      // ResponseType.stream: the app consumes the stream; never touch it.
+      return CapturedBody.notCaptured(BodyKind.stream, contentType: contentType);
+    }
+    return _bus.captureBody(data, contentType: contentType);
+  }
+
+  /// Describes multipart data without reading file contents.
+  static Map<String, Object?> _describeFormData(FormData data) => {
+        'fields': [
+          for (final field in data.fields) {'name': field.key, 'value': field.value},
+        ],
+        'files': [
+          for (final file in data.files)
+            {
+              'field': file.key,
+              'filename': file.value.filename,
+              'length': file.value.length,
+              'contentType': file.value.contentType?.toString(),
+            },
+        ],
+      };
 }
