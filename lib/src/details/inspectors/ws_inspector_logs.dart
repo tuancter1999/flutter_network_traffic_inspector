@@ -118,7 +118,7 @@ class __WsInspectorLogsState extends State<_WsInspectorLogs> {
                     e.url,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: InspectorTextStyles.caption,
+                    style: InspectorTextStyles.body2,
                   ),
                 ),
               ],
@@ -128,7 +128,7 @@ class __WsInspectorLogsState extends State<_WsInspectorLogs> {
                 '${e.data}'.replaceAll('\n', ' '),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: InspectorTextStyles.body2,
+                style: InspectorTextStyles.caption,
               ),
           ],
         );

@@ -91,9 +91,9 @@ class _DraggableDebugOverlayState extends State<DraggableDebugOverlay> with Sing
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.white,
+      backgroundColor: InspectorColors.background,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       constraints: BoxConstraints(
         maxHeight: (MediaQuery.of(ctx).size.height - 50.0) * 0.95,
@@ -253,7 +253,7 @@ class _MovableOverlayPanel extends StatelessWidget {
                 children: [
                   IconButton(
                     onPressed: onDisableDebug,
-                    icon: const Icon(Icons.close, color: InspectorColors.iconColor, size: 18),
+                    icon: const Icon(Icons.close, color: InspectorColors.unselectColor, size: 18),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(width: 32, height: 32),
                     style: _compactButton,
@@ -265,7 +265,7 @@ class _MovableOverlayPanel extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: onClose,
-                    icon: const Icon(Icons.close_fullscreen, color: InspectorColors.iconColor, size: 18),
+                    icon: const Icon(Icons.close_fullscreen, color: InspectorColors.unselectColor, size: 18),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(width: 32, height: 32),
                     style: _compactButton,
@@ -293,7 +293,7 @@ class _MovableOverlayPanel extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: onClearLogs,
-                    icon: const Icon(Icons.delete_outline, color: InspectorColors.iconColor, size: 18),
+                    icon: const Icon(Icons.delete_outline, color: InspectorColors.unselectColor, size: 18),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(width: 32, height: 32),
                     style: _compactButton,

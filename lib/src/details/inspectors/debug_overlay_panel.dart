@@ -57,7 +57,7 @@ class DebugOverlayPanel extends StatelessWidget {
                   ),
                   indicatorSize: TabBarIndicatorSize.tab,
                   indicatorPadding: EdgeInsets.all(2),
-                  labelColor: Colors.black,
+                  labelColor: Colors.black87,
                   unselectedLabelColor: Colors.white,
                   labelStyle: InspectorTextStyles.tabActive,
                   unselectedLabelStyle: InspectorTextStyles.title,
@@ -169,8 +169,7 @@ class _FilterDropdownState<T> extends State<_FilterDropdown<T>> {
                             Text(
                               option.label,
                               style: isSelected
-                                ? InspectorTextStyles.caption
-                                      .copyWith(color: InspectorColors.selectColor)
+                                ? InspectorTextStyles.caption.copyWith(color: InspectorColors.selectColor)
                                 : InspectorTextStyles.hintText.copyWith(color: InspectorColors.unselectColor),
                             ),
                             if (isSelected)
@@ -217,10 +216,10 @@ class _FilterDropdownState<T> extends State<_FilterDropdown<T>> {
             children: [
               Text(
                 widget.options.firstWhere((o) => o.value == widget.value).label,
-                style: InspectorTextStyles.hintText.copyWith(color: Colors.white),
+                style: InspectorTextStyles.body2,
               ),
               const SizedBox(width: 4),
-              const Icon(Icons.arrow_drop_down, color: Colors.white, size: 16),
+              const Icon(Icons.arrow_drop_down, color: InspectorColors.selectColor, size: 16),
             ],
           ),
         ),

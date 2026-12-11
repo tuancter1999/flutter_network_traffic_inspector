@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../style/inspector_colors.dart';
+import '../../style/inspector_text_styles.dart';
 
 class DebugSectionTitle extends StatelessWidget {
   final String title;
@@ -46,29 +48,27 @@ class _DebugCodeBlockState extends State<DebugCodeBlock> {
         Container(
           width: double.infinity,
           constraints: const BoxConstraints(maxHeight: 800),
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
           decoration: BoxDecoration(
-            color: const Color(0xFF1D1D1D),
+            // Opaque, so the code stays readable on a light sheet too.
+            color: Color.alphaBlend(InspectorColors.cardColor, InspectorColors.background),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white12),
+            border: Border.all(color: InspectorColors.divider),
           ),
           child: RawScrollbar(
             controller: _scrollController,
             thumbVisibility: true,
             interactive: true,
             thumbColor: Colors.white38,
-            radius: const Radius.circular(8),
-            thickness: 6,
+            radius: const Radius.circular(6),
+            thickness: 3.5,
+            padding: const EdgeInsets.only(right: 3),
             child: SingleChildScrollView(
               controller: _scrollController,
               padding: const EdgeInsets.only(right: 10),
               child: SelectableText.rich(
                 TextSpan(
-                  style: const TextStyle(
-                    color: Color(0xFFB8F0CF),
-                    fontFamily: 'monospace',
-                    fontSize: 13,
-                  ),
+                  style: InspectorTextStyles.bodyCode,
                   children: _highlight(widget.text, widget.filter),
                 ),
                 contextMenuBuilder: (context, editableTextState) {
@@ -88,7 +88,7 @@ class _DebugCodeBlockState extends State<DebugCodeBlock> {
             padding: const EdgeInsets.all(4),
             constraints: const BoxConstraints.tightFor(width: 28, height: 28),
             tooltip: 'Copy',
-            icon: const Icon(Icons.copy_rounded, color: Colors.white, size: 18),
+            icon: const Icon(Icons.copy_rounded, color: InspectorColors.iconColor, size: 16),
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: widget.text));
             },
@@ -117,8 +117,8 @@ class _DebugCodeBlockState extends State<DebugCodeBlock> {
         TextSpan(
           text: source.substring(index, index + query.length),
           style: const TextStyle(
-            backgroundColor: Color(0xFFFFFF00),
-            color: Colors.black,
+            backgroundColor: InspectorColors.highlightColor,
+            color: InspectorColors.highlightTextColor,
           ),
         ),
       );

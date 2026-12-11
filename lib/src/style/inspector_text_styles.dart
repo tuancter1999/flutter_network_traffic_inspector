@@ -39,9 +39,9 @@ abstract final class InspectorTextStyles {
 
   /// WebSocket data in the list.
   static const body2 = TextStyle(
-    color: Color(0x8AFFFFFF),
+    color: Color(0xFFFFFFFF),
     fontSize: 12,
-    fontWeight: FontWeight.w400,
+    fontWeight: FontWeight.w500,
     height: 16 / 12,
   );
 
@@ -90,6 +90,7 @@ abstract final class InspectorTextStyles {
   static const caption2 = TextStyle(
     fontSize: 10,
     fontWeight: FontWeight.w500,
+    color: Color(0xB3FFFFFF),
     height: 14 / 10,
   );
 }

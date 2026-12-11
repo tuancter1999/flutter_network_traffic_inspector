@@ -40,6 +40,12 @@ abstract final class InspectorColors {
   /// Icon at the start of the search field.
   static const prefixColor = Colors.white54;
 
+  /// Background of a search match in a code block.
+  static const highlightColor = Color(0xFFFFD54F);
+
+  /// Text on [highlightColor].
+  static const highlightTextColor = Color(0xFF1E1E1E);
+
   /// Color of an HTTP status. [status] is null while the request is pending
   /// or when it failed without a response.
   static Color statusColor(int? status, {bool hasError = false}) {
