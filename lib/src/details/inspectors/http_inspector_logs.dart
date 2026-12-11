@@ -96,16 +96,12 @@ class _HttpInspectorLogsState extends State<_HttpInspectorLogs> {
   Widget _buildList(List<NetworkTrafficEntry> filtered) {
     if (filtered.isEmpty) {
       return const Center(
-        child: Text(
-          'No HTTP logs',
-          style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w400),
-        ),
+        child: Text('No HTTP logs', style: InspectorTextStyles.body),
       );
     }
-    return ListView.separated(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+    return ListView.builder(
+      padding: const EdgeInsets.all(8),
       itemBuilder: (_, i) => _HttpLogTile(entry: filtered[i], onTap: widget.onHttpSelect),
-      separatorBuilder: (_, __) => const Divider(height: 1, color: Colors.white12),
       itemCount: filtered.length,
     );
   }
@@ -122,65 +118,35 @@ class _HttpLogTile extends StatelessWidget {
   final OnHttpSelect onTap;
   const _HttpLogTile({required this.entry, required this.onTap});
 
-  Color _statusColor(int? status, bool hasError) {
-    if (hasError) return Colors.redAccent;
-    if (status == null) return Colors.white70;
-    if (status >= 200 && status < 300) return Colors.greenAccent;
-    if (status >= 300 && status < 400) return Colors.lightBlueAccent;
-    if (status >= 400 && status < 500) return Colors.orangeAccent;
-    return Colors.redAccent;
-  }
-
   @override
   Widget build(BuildContext context) {
     final method = entry.request.method;
     final url = entry.request.uri.toString();
     final status = entry.statusCode;
     final hasError = entry.hasError;
-    final color = _statusColor(status, hasError);
     final durationMs = entry.durationMs;
-    return ListTile(
-      dense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-      splashColor: Colors.transparent,
-      hoverColor: Colors.transparent,
-      title: Row(
-        children: [
-          _pill(method, Colors.deepPurpleAccent),
-          const SizedBox(width: 6),
-          _pill(status?.toString() ?? (hasError ? 'ERR' : '...'), color),
-          if (durationMs != null) ...[
-            const SizedBox(width: 6),
-            _pill('${durationMs}ms', Colors.white70),
-          ],
-        ],
-      ),
-      subtitle: Text(
-        url,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(
-          color: Colors.white70,
-          fontWeight: FontWeight.w500,
-          fontSize: 12,
-        ),
-      ),
+    return _LogTile(
       onTap: () => onTap(entry),
-    );
-  }
-
-  Widget _pill(String text, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha:0.2),
-        border: Border.all(color: color, width: 1),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(color: color, fontWeight: FontWeight.w600, fontSize: 12),
-      ),
+      children: [
+        Row(
+          spacing: 6,
+          children: [
+            _Pill(method, InspectorColors.methodColor(method)),
+            _Pill(
+              status?.toString() ?? (hasError ? 'ERR' : '…'),
+              InspectorColors.statusColor(status, hasError: hasError),
+            ),
+            if (durationMs != null)
+              _Pill('${durationMs}ms', InspectorColors.statusColor(null)),
+          ],
+        ),
+        Text(
+          url,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: InspectorTextStyles.caption,
+        ),
+      ],
     );
   }
 }

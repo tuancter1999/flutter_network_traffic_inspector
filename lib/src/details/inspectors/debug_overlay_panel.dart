@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../../network/network_debug_bus.dart';
+import '../../style/inspector_colors.dart';
+import '../../style/inspector_text_styles.dart';
 
 part 'http_inspector_logs.dart';
 part 'ws_inspector_logs.dart';
@@ -40,7 +42,7 @@ class DebugOverlayPanel extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: InspectorColors.tabBackground,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: const SizedBox(
@@ -50,15 +52,15 @@ class DebugOverlayPanel extends StatelessWidget {
                   isScrollable: false,
                   tabAlignment: TabAlignment.fill,
                   indicator: BoxDecoration(
-                    color: Colors.white,
+                    color: InspectorColors.accent,
                     borderRadius: BorderRadius.all(Radius.circular(20)),
                   ),
                   indicatorSize: TabBarIndicatorSize.tab,
                   indicatorPadding: EdgeInsets.all(2),
                   labelColor: Colors.black,
                   unselectedLabelColor: Colors.white,
-                  labelStyle: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-                  unselectedLabelStyle: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                  labelStyle: InspectorTextStyles.tabActive,
+                  unselectedLabelStyle: InspectorTextStyles.title,
                   overlayColor: WidgetStatePropertyAll(Colors.transparent),
                   labelPadding: EdgeInsets.symmetric(horizontal: 8),
                   tabs: [
@@ -141,12 +143,11 @@ class _FilterDropdownState<T> extends State<_FilterDropdown<T>> {
             child: Material(
               color: Colors.transparent,
               child: Container(
-                constraints: const BoxConstraints(minWidth: 100),
+                constraints: const BoxConstraints(minWidth: 110),
                 decoration: BoxDecoration(
-                  // color: Colors.black.withValues(alpha:0.95),
-                  color: Color(0xF91E1E1E),
+                  color: InspectorColors.background.withValues(alpha: 0.98),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white24, width: 1.0),
+                  border: Border.all(color: InspectorColors.border),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -163,18 +164,21 @@ class _FilterDropdownState<T> extends State<_FilterDropdown<T>> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.start,
+                          spacing: 8.0,
                           children: [
                             Text(
                               option.label,
-                              style: TextStyle(
-                                color: isSelected ? Colors.white : Colors.white70,
-                                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                                fontSize: 12,
-                              ),
+                              style: isSelected
+                                ? InspectorTextStyles.caption
+                                      .copyWith(color: InspectorColors.selectColor)
+                                : InspectorTextStyles.hintText.copyWith(color: InspectorColors.unselectColor),
                             ),
-                            const SizedBox(width: 8),
                             if (isSelected)
-                              const Icon(Icons.check, size: 14, color: Colors.white),
+                              const Icon(
+                                Icons.check,
+                                size: 14,
+                                color: InspectorColors.selectColor,
+                              ),
                           ],
                         ),
                       ),
@@ -202,18 +206,18 @@ class _FilterDropdownState<T> extends State<_FilterDropdown<T>> {
       child: GestureDetector(
         onTap: _toggleDropdown,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
           decoration: BoxDecoration(
-            color: Colors.white12,
+            color: InspectorColors.cardColor,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white24),
+            border: Border.all(color: InspectorColors.border),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
                 widget.options.firstWhere((o) => o.value == widget.value).label,
-                style: const TextStyle(color: Colors.white, fontSize: 12),
+                style: InspectorTextStyles.hintText.copyWith(color: Colors.white),
               ),
               const SizedBox(width: 4),
               const Icon(Icons.arrow_drop_down, color: Colors.white, size: 16),
@@ -234,33 +238,33 @@ class _LogSearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextField(
       controller: controller,
-      style: const TextStyle(color: Colors.white, fontSize: 12),
+      style: InspectorTextStyles.hintText.copyWith(color: Colors.white),
       decoration: InputDecoration(
         prefixIcon: const Padding(
-          padding: EdgeInsets.only(left: 6, right: 2),
-          child: Icon(Icons.search, color: Colors.white54, size: 14),
+          padding: EdgeInsets.only(left: 8, right: 3),
+          child: Icon(Icons.search, color: InspectorColors.prefixColor, size: 14),
         ),
         prefixIconConstraints: const BoxConstraints(
           minWidth: 20,
           minHeight: 24,
         ),
         hintText: hintText,
-        hintStyle: const TextStyle(color: Colors.white38, fontSize: 12),
+        hintStyle: InspectorTextStyles.hintText,
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         filled: true,
-        fillColor: Colors.white10,
+        fillColor: InspectorColors.cardColor,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.white24),
+          borderSide: const BorderSide(color: InspectorColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.white24),
+          borderSide: const BorderSide(color: InspectorColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.white70),
+          borderSide: const BorderSide(color: InspectorColors.borderFocus),
         ),
       ),
     );
@@ -268,3 +272,59 @@ class _LogSearchField extends StatelessWidget {
 }
 
 enum _WsFilter { all, success, error }
+
+/// Rounded label with a tinted fill and an outline in the same color.
+class _Pill extends StatelessWidget {
+  final String text;
+  final Color color;
+  final TextStyle style;
+  final double horizontalPadding;
+
+  const _Pill(
+    this.text,
+    this.color, {
+    this.style = InspectorTextStyles.caption,
+    this.horizontalPadding = 8,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: color.a * 0.2),
+        border: Border.all(color: color),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(text, style: style.copyWith(color: color)),
+    );
+  }
+}
+
+/// A row of the log lists, separated by a line at the bottom.
+class _LogTile extends StatelessWidget {
+  final VoidCallback onTap;
+  final List<Widget> children;
+
+  const _LogTile({required this.onTap, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      splashColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: InspectorColors.divider)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 4,
+          children: children,
+        ),
+      ),
+    );
+  }
+}

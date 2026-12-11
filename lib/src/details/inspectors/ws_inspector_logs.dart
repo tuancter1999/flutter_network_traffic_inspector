@@ -90,82 +90,52 @@ class __WsInspectorLogsState extends State<_WsInspectorLogs> {
   Widget _buildList(List<WsLogEvent> items) {
     if (items.isEmpty) {
       return const Center(
-        child: Text(
-          'No WS logs',
-          style: TextStyle(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w400),
-        ),
+        child: Text('No WS logs', style: InspectorTextStyles.body),
       );
     }
-    return ListView.separated(
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+    return ListView.builder(
+      padding: const EdgeInsets.all(8),
       itemBuilder: (_, i) {
         final e = items[i];
-        final Color typeColor = _wsTypeColor(e.type);
-        return ListTile(
-          dense: true,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-          splashColor: Colors.transparent,
-          hoverColor: Colors.transparent,
-          title: Row(
-            children: [
-              _pill(e.type.name.toUpperCase(), typeColor),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  e.url,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          subtitle: e.data != null ? Text(
-            '${e.data}',
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.w400),
-          ) : null,
+        return _LogTile(
           onTap: () async {
             if (widget.onWsSelect != null) {
               await widget.onWsSelect!(e);
             }
           },
+          children: [
+            Row(
+              spacing: 6,
+              children: [
+                _Pill(
+                  e.type.name.toUpperCase(),
+                  InspectorColors.wsEventColor(e.type),
+                  style: InspectorTextStyles.caption2,
+                  horizontalPadding: 6,
+                ),
+                Expanded(
+                  child: Text(
+                    e.url,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: InspectorTextStyles.caption,
+                  ),
+                ),
+              ],
+            ),
+            if (e.data != null)
+              Text(
+                '${e.data}'.replaceAll('\n', ' '),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: InspectorTextStyles.body2,
+              ),
+          ],
         );
       },
-      separatorBuilder: (_, __) => const Divider(height: 1, color: Colors.white12),
       itemCount: items.length,
     );
   }
-
-  Widget _pill(String text, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha:0.2),
-        border: Border.all(color: color, width: 1),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(color: color, fontWeight: FontWeight.w500, fontSize: 10),
-      ),
-    );
-  }
-
-  Color _wsTypeColor(WsEventType type) => switch (type) {
-    WsEventType.send => Colors.orangeAccent,
-    WsEventType.recv => Colors.lightBlueAccent,
-    WsEventType.connect => Colors.greenAccent,
-    WsEventType.close => Colors.white70,
-    WsEventType.error => Colors.redAccent,
-    WsEventType.sub => Colors.purpleAccent,
-    WsEventType.unsub => Colors.pinkAccent,
-  };
 
   void _onSearchChange() {
     setState(() {

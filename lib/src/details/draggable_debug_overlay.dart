@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'inspectors/debug_overlay_panel.dart';
 import 'network_traffic_entry_detail.dart';
 import '../network/network_debug_bus.dart';
+import '../style/inspector_colors.dart';
+import '../style/inspector_text_styles.dart';
 import 'ws_entry_detail_sheet.dart';
 
 /// Draggable floating overlay with an expandable, draggable panel.
@@ -23,7 +25,7 @@ class DraggableDebugOverlay extends StatefulWidget {
     this.onDisable,
     this.showWebSocketLogs = true,
     this.floatingSize = 46,
-    this.floatingColor = const Color(0xFF4A4A4A),
+    this.floatingColor = InspectorColors.floating,
     this.floatingIconColor = Colors.white,
   }) : debugBus = debugBus ?? networkDebugBus;
 
@@ -212,6 +214,11 @@ class _DraggableDebugOverlayState extends State<DraggableDebugOverlay> with Sing
 }
 
 class _MovableOverlayPanel extends StatelessWidget {
+  /// Keeps the title bar and footer buttons at 32px.
+  static const _compactButton = ButtonStyle(
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+  );
+
   final double height;
   final Widget child;
   final VoidCallback onClose;
@@ -235,7 +242,7 @@ class _MovableOverlayPanel extends StatelessWidget {
     return GestureDetector(
       onPanUpdate: (d) => onDrag(d.delta),
       child: Material(
-        color: const Color(0xF21E1E1E),
+        color: InspectorColors.background.withValues(alpha: 0.95),
         elevation: 8,
         borderRadius: const BorderRadius.all(Radius.circular(16)),
         child: ConstrainedBox(
@@ -246,23 +253,22 @@ class _MovableOverlayPanel extends StatelessWidget {
                 children: [
                   IconButton(
                     onPressed: onDisableDebug,
-                    icon: const Icon(Icons.close, color: Colors.white70, size: 18),
+                    icon: const Icon(Icons.close, color: InspectorColors.iconColor, size: 18),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                    style: _compactButton,
                   ),
                   const Expanded(
                     child: Center(
-                      child: Text(
-                        'HTTP Requests',
-                        style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w600),
-                      ),
+                      child: Text('HTTP Requests', style: InspectorTextStyles.title),
                     ),
                   ),
                   IconButton(
                     onPressed: onClose,
-                    icon: const Icon(Icons.close_fullscreen, color: Colors.white70, size: 18),
+                    icon: const Icon(Icons.close_fullscreen, color: InspectorColors.iconColor, size: 18),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                    style: _compactButton,
                   ),
                 ],
               ),
@@ -278,7 +284,7 @@ class _MovableOverlayPanel extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 30),
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: Colors.white24,
+                          color: InspectorColors.border,
                           borderRadius: BorderRadius.circular(5),
                         ),
                         child: SizedBox(width: 38, height: 4),
@@ -287,12 +293,10 @@ class _MovableOverlayPanel extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: onClearLogs,
-                    icon: const Padding(
-                      padding: EdgeInsets.only(left: 8.0, bottom: 4.0),
-                      child: Icon(Icons.delete_outline, color: Colors.white70, size: 18),
-                    ),
+                    icon: const Icon(Icons.delete_outline, color: InspectorColors.iconColor, size: 18),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                    style: _compactButton,
                   ),
                 ],
               ),
