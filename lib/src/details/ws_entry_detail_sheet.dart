@@ -62,7 +62,7 @@ class _WsEntryDetailSheetState extends State<WsEntryDetailSheet> {
           const Text('Data', style: InspectorTextStyles.section),
           const SizedBox(width: 6),
           Expanded(
-            child: Text('· $kind · ${_formatSize(bytes)}', style: InspectorTextStyles.caption),
+            child: Text('· $kind · ${NetworkTrafficHelper.formatSize(bytes)}', style: InspectorTextStyles.caption),
           ),
         ],
       ),
@@ -79,11 +79,5 @@ class _WsEntryDetailSheetState extends State<WsEntryDetailSheet> {
     } catch (_) {
       return null;
     }
-  }
-
-  String _formatSize(int bytes) {
-    if (bytes < 1024) return '$bytes B';
-    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 }

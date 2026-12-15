@@ -3,26 +3,6 @@ import 'package:flutter/services.dart';
 import '../../style/inspector_colors.dart';
 import '../../style/inspector_text_styles.dart';
 
-class DebugSectionTitle extends StatelessWidget {
-  final String title;
-  const DebugSectionTitle(this.title, {super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        title,
-        style: const TextStyle(
-          color: Colors.black,
-          fontWeight: FontWeight.w700,
-          fontSize: 16,
-        ),
-      ),
-    );
-  }
-}
-
 class DebugCodeBlock extends StatefulWidget {
   final String text;
   final String filter;
