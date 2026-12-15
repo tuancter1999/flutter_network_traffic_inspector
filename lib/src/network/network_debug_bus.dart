@@ -22,10 +22,12 @@ class NetworkRequest {
 class NetworkResponse {
   final int statusCode;
   final dynamic body;
+  final Map<String, dynamic> headers;
 
   const NetworkResponse({
     required this.statusCode,
     this.body,
+    this.headers = const {},
   });
 }
 

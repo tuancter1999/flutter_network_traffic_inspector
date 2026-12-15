@@ -63,9 +63,9 @@ class _DraggableDebugOverlayState extends State<DraggableDebugOverlay> with Sing
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.white,
+      backgroundColor: InspectorColors.background,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       constraints: BoxConstraints(
         maxHeight: (MediaQuery.of(ctx).size.height - 50.0) * 0.95,

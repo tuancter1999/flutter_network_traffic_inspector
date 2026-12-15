@@ -26,6 +26,13 @@ abstract class NetworkTrafficHelper {
     }
   }
 
+  /// Size in B, KB or MB.
+  static String formatSize(int bytes) {
+    if (bytes < 1024) return '$bytes B';
+    if (bytes < 1024 * 1024) return '${(bytes / 1024).toStringAsFixed(1)} KB';
+    return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
+  }
+
   /// Builds a cURL command (POSIX shell quoting) that replays [request].
   ///
   /// Bodies that cannot be put on the command line (bytes, streams, file

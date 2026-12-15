@@ -42,6 +42,7 @@ class NetworkTrafficInterceptor extends Interceptor {
         response: NetworkResponse(
           statusCode: response.statusCode ?? 0,
           body: response.data,
+          headers: _flatten(response.headers),
         ),
         durationMs: duration,
       );
@@ -62,6 +63,7 @@ class NetworkTrafficInterceptor extends Interceptor {
         ? NetworkResponse(
           statusCode: err.response!.statusCode ?? 0,
           body: err.response!.data,
+          headers: _flatten(err.response!.headers),
         )
         : null,
         errorMessage: err.message,
@@ -70,4 +72,7 @@ class NetworkTrafficInterceptor extends Interceptor {
     }
     super.onError(err, handler);
   }
+
+  static Map<String, dynamic> _flatten(Headers headers) =>
+      headers.map.map((name, values) => MapEntry(name, values.join(', ')));
 }
