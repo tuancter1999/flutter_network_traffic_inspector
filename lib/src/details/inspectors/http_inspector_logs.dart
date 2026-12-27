@@ -131,13 +131,13 @@ class _HttpLogTile extends StatelessWidget {
         Row(
           spacing: 6,
           children: [
-            _Pill(method, InspectorColors.methodColor(method)),
-            _Pill(
+            InspectorPill(method, InspectorColors.methodColor(method)),
+            InspectorPill(
               status?.toString() ?? (hasError ? 'ERR' : '…'),
               InspectorColors.statusColor(status, hasError: hasError),
             ),
             if (durationMs != null)
-              _Pill('${durationMs}ms', InspectorColors.statusColor(null)),
+              InspectorPill('${durationMs}ms', InspectorColors.statusColor(null)),
           ],
         ),
         Text(

@@ -29,6 +29,7 @@ class InspectorDetailSheet extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 16, right: 12),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(child: header),
               IconButton(
@@ -55,11 +56,15 @@ class InspectorKeyValueRow extends StatelessWidget {
   final String value;
   final Color? valueColor;
 
+  /// Shown before the value, in [valueColor].
+  final IconData? icon;
+
   const InspectorKeyValueRow({
     super.key,
     required this.label,
     required this.value,
     this.valueColor,
+    this.icon,
   });
 
   @override
@@ -75,13 +80,51 @@ class InspectorKeyValueRow extends StatelessWidget {
         children: [
           SizedBox(width: 112, child: Text(label, style: InspectorTextStyles.label)),
           Expanded(
-            child: SelectableText(
-              value,
-              style: InspectorTextStyles.body2.copyWith(color: valueColor),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 6,
+              children: [
+                if (icon != null) Icon(icon, size: 14, color: valueColor),
+                Expanded(
+                  child: SelectableText(
+                    value,
+                    style: InspectorTextStyles.body2.copyWith(color: valueColor),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// A tinted label with an outline, for methods, statuses and event types.
+class InspectorPill extends StatelessWidget {
+  final String text;
+  final Color color;
+  final TextStyle style;
+  final double horizontalPadding;
+
+  const InspectorPill(
+    this.text,
+    this.color, {
+    this.style = InspectorTextStyles.caption,
+    this.horizontalPadding = 8,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: color.a * 0.2),
+        border: Border.all(color: color),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(text, style: style.copyWith(color: color)),
     );
   }
 }

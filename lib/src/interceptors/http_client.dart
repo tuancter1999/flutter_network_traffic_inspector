@@ -45,7 +45,7 @@ class DebugHttpClient extends http.BaseClient {
         id,
         response: NetworkResponse(
           statusCode: streamed.statusCode,
-          // headers: Map<String, dynamic>.from(streamed.headers),
+          headers: Map<String, dynamic>.from(streamed.headers),
           body: _decodeBody(bytes, streamed.headers),
         ),
         durationMs: duration,

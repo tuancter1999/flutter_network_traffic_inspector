@@ -107,7 +107,7 @@ class __WsInspectorLogsState extends State<_WsInspectorLogs> {
             Row(
               spacing: 6,
               children: [
-                _Pill(
+                InspectorPill(
                   e.type.name.toUpperCase(),
                   InspectorColors.wsEventColor(e.type),
                   style: InspectorTextStyles.caption2,

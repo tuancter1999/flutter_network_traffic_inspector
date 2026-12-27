@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../network/network_debug_bus.dart';
 import '../../style/inspector_colors.dart';
 import '../../style/inspector_text_styles.dart';
+import '../widgets/inspector_detail_widgets.dart';
 
 part 'http_inspector_logs.dart';
 part 'ws_inspector_logs.dart';
@@ -273,33 +274,6 @@ class _LogSearchField extends StatelessWidget {
 enum _WsFilter { all, success, error }
 
 /// Rounded label with a tinted fill and an outline in the same color.
-class _Pill extends StatelessWidget {
-  final String text;
-  final Color color;
-  final TextStyle style;
-  final double horizontalPadding;
-
-  const _Pill(
-    this.text,
-    this.color, {
-    this.style = InspectorTextStyles.caption,
-    this.horizontalPadding = 8,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: horizontalPadding, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: color.a * 0.2),
-        border: Border.all(color: color),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(text, style: style.copyWith(color: color)),
-    );
-  }
-}
-
 /// A row of the log lists, separated by a line at the bottom.
 class _LogTile extends StatelessWidget {
   final VoidCallback onTap;
