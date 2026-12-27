@@ -76,7 +76,15 @@ class WsLogEvent {
   final Object? data;
   final Object? originalData;
 
-  const WsLogEvent(
+  /// Creates an event with [time] set to the current time.
+  WsLogEvent(
+    this.url,
+    this.type, {
+    this.data,
+    this.originalData,
+  }) : time = DateTime.now();
+
+  const WsLogEvent._(
     this.time,
     this.url,
     this.type, {
@@ -85,7 +93,7 @@ class WsLogEvent {
   });
 
   WsLogEvent copyWithData(Object? newData, {Object? originalData}) {
-    return WsLogEvent(
+    return WsLogEvent._(
       time,
       url,
       type,
@@ -100,11 +108,38 @@ class WsLogEvent {
 /// Implements [ChangeNotifier] so widgets can rebuild reactively via
 /// [AnimatedBuilder] or [ListenableBuilder].
 ///
-/// Use the global [networkDebugBus] singleton or create a custom instance for
-/// testing / isolation.
+/// This is a singleton: use [NetworkDebugBus.instance].
 class NetworkDebugBus extends ChangeNotifier implements ValueListenable<NetworkDebugBus> {
-  static const int _maxLengthHttp = 80;
-  static const int _maxLengthWs = 250;
+  NetworkDebugBus._();
+
+  /// The only instance. The interceptors log to it and the overlay shows it.
+  static final NetworkDebugBus instance = NetworkDebugBus._();
+
+  static const int _defaultMaxLengthHttp = 80;
+  static const int _defaultMaxLengthWs = 250;
+
+  static int _maxLengthHttp = _defaultMaxLengthHttp;
+  static int _maxLengthWs = _defaultMaxLengthWs;
+
+  /// Sets how many log entries [instance] keeps.
+  ///
+  /// Call it once in `main()`, before `runApp()`. Calling it is optional; each
+  /// omitted argument is set to its default.
+  ///
+  /// The oldest entries are dropped first. Use `0` to keep no entries of that
+  /// kind. Throws a [RangeError] if a value is negative.
+  ///
+  /// If called later with a lower limit, existing entries are dropped when the
+  /// next entry of that kind is added.
+  static void initConfiguration({
+    int maxLengthHttp = _defaultMaxLengthHttp,
+    int maxLengthWs = _defaultMaxLengthWs,
+  }) {
+    RangeError.checkNotNegative(maxLengthHttp, 'maxLengthHttp');
+    RangeError.checkNotNegative(maxLengthWs, 'maxLengthWs');
+    _maxLengthHttp = maxLengthHttp;
+    _maxLengthWs = maxLengthWs;
+  }
 
   final List<NetworkTrafficEntry> _http = <NetworkTrafficEntry>[];
   final List<WsLogEvent> _ws = <WsLogEvent>[];
@@ -121,7 +156,7 @@ class NetworkDebugBus extends ChangeNotifier implements ValueListenable<NetworkD
       0,
       NetworkTrafficEntry(id: id, time: DateTime.now(), request: request),
     );
-    if (_http.length > _maxLengthHttp) {
+    while (_http.length > _maxLengthHttp) {
       _http.removeLast();
     }
     notifyListeners();
@@ -191,7 +226,7 @@ class NetworkDebugBus extends ChangeNotifier implements ValueListenable<NetworkD
     } catch (_) {}
 
     _ws.insert(0, event.copyWithData(displayData, originalData: originalData));
-    if (_ws.length > _maxLengthWs) {
+    while (_ws.length > _maxLengthWs) {
       _ws.removeLast();
     }
     Future.microtask(notifyListeners);
@@ -212,6 +247,3 @@ class NetworkDebugBus extends ChangeNotifier implements ValueListenable<NetworkD
   @override
   NetworkDebugBus get value => this;
 }
-
-/// Global debug bus instance. Override in tests or pass [NetworkDebugBus] to widgets.
-NetworkDebugBus networkDebugBus = NetworkDebugBus();

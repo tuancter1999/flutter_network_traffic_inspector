@@ -1,23 +1,17 @@
 import 'package:dio/dio.dart';
 import '../network/network_debug_bus.dart';
 
-/// [NetworkTrafficInterceptor] that feeds HTTP requests/responses into [NetworkDebugBus].
+/// [NetworkTrafficInterceptor] that feeds HTTP requests/responses into [NetworkDebugBus.instance].
 ///
 /// Add to your [Dio] instance during app initialisation:
 /// ```dart
 /// dio.interceptors.add(NetworkTrafficInterceptor());
 /// ```
 class NetworkTrafficInterceptor extends Interceptor {
-  final NetworkDebugBus _bus;
-
-  /// Creates an interceptor that logs to [bus].
-  /// Defaults to the global [networkDebugBus] singleton.
-  NetworkTrafficInterceptor({NetworkDebugBus? bus}) : _bus = bus ?? networkDebugBus;
-
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     final start = DateTime.now().millisecondsSinceEpoch;
-    final id = _bus.startRequest(
+    final id = NetworkDebugBus.instance.startRequest(
       NetworkRequest(
         method: options.method,
         uri: options.uri,
@@ -37,7 +31,7 @@ class NetworkTrafficInterceptor extends Interceptor {
     final duration =
     start != null ? DateTime.now().millisecondsSinceEpoch - start : null;
     if (id != null) {
-      _bus.completeRequest(
+      NetworkDebugBus.instance.completeRequest(
         id,
         response: NetworkResponse(
           statusCode: response.statusCode ?? 0,
@@ -57,7 +51,7 @@ class NetworkTrafficInterceptor extends Interceptor {
     final duration =
     start != null ? DateTime.now().millisecondsSinceEpoch - start : null;
     if (id != null) {
-      _bus.completeRequest(
+      NetworkDebugBus.instance.completeRequest(
         id,
         response: err.response != null
         ? NetworkResponse(

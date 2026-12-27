@@ -1,9 +1,8 @@
 part of 'debug_overlay_panel.dart';
 
 class _HttpInspectorLogs extends StatefulWidget {
-  final NetworkDebugBus debugBus;
   final OnHttpSelect onHttpSelect;
-  const _HttpInspectorLogs({super.key, required this.debugBus, required this.onHttpSelect});
+  const _HttpInspectorLogs({super.key, required this.onHttpSelect});
 
   @override
   State<_HttpInspectorLogs> createState() => _HttpInspectorLogsState();
@@ -36,9 +35,9 @@ class _HttpInspectorLogsState extends State<_HttpInspectorLogs> {
         const SizedBox(height: 6),
         Expanded(
           child: AnimatedBuilder(
-            animation: widget.debugBus,
+            animation: NetworkDebugBus.instance,
             builder: (context, _) {
-              final filtered = widget.debugBus.http.where((e) {
+              final filtered = NetworkDebugBus.instance.http.where((e) {
                 final status = e.response?.statusCode;
                 bool match = true;
                 switch (_filter) {

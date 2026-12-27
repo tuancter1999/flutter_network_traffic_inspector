@@ -10,7 +10,6 @@ import 'ws_entry_detail_sheet.dart';
 /// Draggable floating overlay with an expandable, draggable panel.
 class DraggableDebugOverlay extends StatefulWidget {
   final GlobalKey<NavigatorState> navigatorKey;
-  final NetworkDebugBus debugBus;
   final VoidCallback? onDisable;
 
   /// Called right after a detail sheet is pushed.
@@ -22,17 +21,16 @@ class DraggableDebugOverlay extends StatefulWidget {
   final Color floatingColor;
   final Color floatingIconColor;
 
-  DraggableDebugOverlay({
+  const DraggableDebugOverlay({
     super.key,
     required this.navigatorKey,
-    NetworkDebugBus? debugBus,
     this.onDisable,
     this.onSheetPushed,
     this.showWebSocketLogs = true,
     this.floatingSize = 46,
     this.floatingColor = InspectorColors.floating,
     this.floatingIconColor = Colors.white,
-  }) : debugBus = debugBus ?? networkDebugBus;
+  });
 
   @override
   State<DraggableDebugOverlay> createState() => _DraggableDebugOverlayState();
@@ -143,9 +141,8 @@ class _DraggableDebugOverlayState extends State<DraggableDebugOverlay> with Sing
                       _panelVisible = false;
                     });
                   },
-                  onClearLogs: widget.debugBus.clear,
+                  onClearLogs: NetworkDebugBus.instance.clear,
                   child: DebugOverlayPanel(
-                    debugBus: widget.debugBus,
                     onHttpSelect: _openHttpDetail,
                     onWsSelect: _openWsDetail,
                     showWebSocketLogs: widget.showWebSocketLogs,

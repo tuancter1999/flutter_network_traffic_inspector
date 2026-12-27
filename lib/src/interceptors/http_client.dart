@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import '../network/network_debug_bus.dart';
 
 /// A drop-in [http.BaseClient] wrapper that logs every request/response into
-/// [NetworkDebugBus].
+/// [NetworkDebugBus.instance].
 ///
 /// Wrap your existing [http.Client]:
 /// ```dart
@@ -17,17 +17,14 @@ import '../network/network_debug_bus.dart';
 /// receive a normal [http.StreamedResponse].
 class DebugHttpClient extends http.BaseClient {
   final http.Client _inner;
-  final NetworkDebugBus _bus;
 
-  DebugHttpClient({http.Client? inner, NetworkDebugBus? bus})
-      : _inner = inner ?? http.Client(),
-        _bus = bus ?? networkDebugBus;
+  DebugHttpClient({http.Client? inner}) : _inner = inner ?? http.Client();
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
     final start = DateTime.now().millisecondsSinceEpoch;
 
-    final id = _bus.startRequest(
+    final id = NetworkDebugBus.instance.startRequest(
       NetworkRequest(
         method: request.method,
         uri: request.url,
@@ -41,7 +38,7 @@ class DebugHttpClient extends http.BaseClient {
       final bytes = await streamed.stream.toBytes();
       final duration = DateTime.now().millisecondsSinceEpoch - start;
 
-      _bus.completeRequest(
+      NetworkDebugBus.instance.completeRequest(
         id,
         response: NetworkResponse(
           statusCode: streamed.statusCode,
@@ -62,7 +59,7 @@ class DebugHttpClient extends http.BaseClient {
         request: streamed.request,
       );
     } catch (e) {
-      _bus.completeRequest(
+      NetworkDebugBus.instance.completeRequest(
         id,
         errorMessage: e.toString(),
         durationMs: DateTime.now().millisecondsSinceEpoch - start,

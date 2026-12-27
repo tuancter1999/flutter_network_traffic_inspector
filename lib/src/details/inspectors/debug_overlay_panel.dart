@@ -13,25 +13,23 @@ typedef OnHttpSelect = Future<void> Function(NetworkTrafficEntry entry);
 typedef OnWsSelect = Future<void> Function(WsLogEvent event);
 
 class DebugOverlayPanel extends StatelessWidget {
-  final NetworkDebugBus debugBus;
   final OnHttpSelect onHttpSelect;
   final OnWsSelect? onWsSelect;
 
   /// When `false`, only HTTP logs are shown and the tab bar is hidden.
   final bool showWebSocketLogs;
 
-  DebugOverlayPanel({
+  const DebugOverlayPanel({
     super.key,
-    NetworkDebugBus? debugBus,
     required this.onHttpSelect,
     this.onWsSelect,
     this.showWebSocketLogs = true,
-  }) : debugBus = debugBus ?? networkDebugBus;
+  });
 
   @override
   Widget build(BuildContext context) {
     if (!showWebSocketLogs) {
-      return _HttpInspectorLogs(debugBus: debugBus, onHttpSelect: onHttpSelect);
+      return _HttpInspectorLogs(onHttpSelect: onHttpSelect);
     }
 
     return DefaultTabController(
@@ -75,8 +73,8 @@ class DebugOverlayPanel extends StatelessWidget {
           Expanded(
             child: TabBarView(
               children: [
-                _HttpInspectorLogs(debugBus: debugBus, onHttpSelect: onHttpSelect),
-                _WsInspectorLogs(debugBus: debugBus, onWsSelect: onWsSelect),
+                _HttpInspectorLogs(onHttpSelect: onHttpSelect),
+                _WsInspectorLogs(onWsSelect: onWsSelect),
               ],
             ),
           ),

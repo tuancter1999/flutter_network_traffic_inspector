@@ -1,9 +1,8 @@
 part of 'debug_overlay_panel.dart';
 
 class _WsInspectorLogs extends StatefulWidget {
-  final NetworkDebugBus debugBus;
   final OnWsSelect? onWsSelect;
-  const _WsInspectorLogs({required this.debugBus, this.onWsSelect});
+  const _WsInspectorLogs({this.onWsSelect});
 
   @override
   State<_WsInspectorLogs> createState() => __WsInspectorLogsState();
@@ -36,9 +35,9 @@ class __WsInspectorLogsState extends State<_WsInspectorLogs> {
         const SizedBox(height: 6),
         Expanded(
           child: AnimatedBuilder(
-            animation: widget.debugBus,
+            animation: NetworkDebugBus.instance,
             builder: (context, _) {
-              final items = widget.debugBus.ws.where((e) {
+              final items = NetworkDebugBus.instance.ws.where((e) {
                 final matchesStatus = switch (_filter) {
                   _WsFilter.all => true,
                   _WsFilter.success => e.type != WsEventType.error,

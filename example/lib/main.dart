@@ -12,6 +12,9 @@ late final DebugHttpClient _httpClient;
 final _navigatorKey = GlobalKey<NavigatorState>();
 
 void main() {
+  // Optional: how many log entries to keep (defaults: 80 HTTP, 250 WebSocket).
+  NetworkDebugBus.initConfiguration(maxLengthHttp: 200, maxLengthWs: 1000);
+
   _dio = Dio(BaseOptions(baseUrl: 'https://jsonplaceholder.typicode.com'));
   if (kDebugMode) {
     _dio.interceptors.add(NetworkTrafficInterceptor());
@@ -33,7 +36,7 @@ class MyApp extends StatelessWidget {
       home: const _HomePage(),
       builder: (context, child) => NetworkTrafficOverlay(
         // Remove or set to false in release builds.
-        enabled: kDebugMode,
+        enabled: true,//kDebugMode
         navigatorKey: _navigatorKey,
         child: child,
       ),
@@ -97,33 +100,33 @@ class _HomePageState extends State<_HomePage> {
     try {
       final ws = await WebSocket.connect(_wsUrl);
       // Log the successful connection.
-      networkDebugBus.addWs(WsLogEvent(DateTime.now(), _wsUrl, WsEventType.connect));
+      NetworkDebugBus.instance.addWs(WsLogEvent(_wsUrl, WsEventType.connect));
 
       ws.listen(
         (data) {
           // Log every incoming message.
-          networkDebugBus.addWs(
-            WsLogEvent(DateTime.now(), _wsUrl, WsEventType.recv, data: data),
+          NetworkDebugBus.instance.addWs(
+            WsLogEvent(_wsUrl, WsEventType.recv, data: data),
           );
         },
         onError: (Object error) {
-          networkDebugBus.addWs(
-            WsLogEvent(DateTime.now(), _wsUrl, WsEventType.error,
+          NetworkDebugBus.instance.addWs(
+            WsLogEvent(_wsUrl, WsEventType.error,
                 data: error.toString()),
           );
           if (mounted) setState(() => _socket = null);
         },
         onDone: () {
           // Log the close event (fires whether we close or the server does).
-          networkDebugBus.addWs(WsLogEvent(DateTime.now(), _wsUrl, WsEventType.close));
+          NetworkDebugBus.instance.addWs(WsLogEvent(_wsUrl, WsEventType.close));
           if (mounted) setState(() => _socket = null);
         },
       );
 
       setState(() => _socket = ws);
     } catch (e) {
-      networkDebugBus.addWs(
-        WsLogEvent(DateTime.now(), _wsUrl, WsEventType.error, data: e.toString()),
+      NetworkDebugBus.instance.addWs(
+        WsLogEvent(_wsUrl, WsEventType.error, data: e.toString()),
       );
     }
   }
@@ -133,8 +136,8 @@ class _HomePageState extends State<_HomePage> {
     const payload = 'Hello from network_traffic_inspector!';
     _socket!.add(payload);
     // Log the outgoing message immediately after sending.
-    networkDebugBus.addWs(
-      WsLogEvent(DateTime.now(), _wsUrl, WsEventType.send, data: payload),
+    NetworkDebugBus.instance.addWs(
+      WsLogEvent(_wsUrl, WsEventType.send, data: payload),
     );
   }
 
@@ -143,8 +146,8 @@ class _HomePageState extends State<_HomePage> {
     const payload =
         '{"event":"greeting","payload":{"text":"Hello","from":"flutter"}}';
     _socket!.add(payload);
-    networkDebugBus.addWs(
-      WsLogEvent(DateTime.now(), _wsUrl, WsEventType.send, data: payload),
+    NetworkDebugBus.instance.addWs(
+      WsLogEvent(_wsUrl, WsEventType.send, data: payload),
     );
   }
 
