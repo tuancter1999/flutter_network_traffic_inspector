@@ -12,6 +12,10 @@ class DraggableDebugOverlay extends StatefulWidget {
   final GlobalKey<NavigatorState> navigatorKey;
   final NetworkDebugBus debugBus;
   final VoidCallback? onDisable;
+
+  /// Called right after a detail sheet is pushed.
+  final ValueChanged<ModalRoute<void>>? onSheetPushed;
+
   /// When `false`, the overlay panel shows HTTP logs only (no WebSocket tab).
   final bool showWebSocketLogs;
   final double floatingSize;
@@ -23,6 +27,7 @@ class DraggableDebugOverlay extends StatefulWidget {
     required this.navigatorKey,
     NetworkDebugBus? debugBus,
     this.onDisable,
+    this.onSheetPushed,
     this.showWebSocketLogs = true,
     this.floatingSize = 46,
     this.floatingColor = InspectorColors.floating,
@@ -36,7 +41,6 @@ class DraggableDebugOverlay extends StatefulWidget {
 class _DraggableDebugOverlayState extends State<DraggableDebugOverlay> with SingleTickerProviderStateMixin {
   late Offset _floatingOffset;
   bool _panelVisible = false;
-  bool _detailVisible = false;
   Offset _panelOffset = const Offset(12, 120);
   double _panelHeight = 360;
 
@@ -49,20 +53,26 @@ class _DraggableDebugOverlayState extends State<DraggableDebugOverlay> with Sing
     _floatingOffset = const Offset(0, 200);
   }
 
-  BuildContext get _sheetContext => widget.navigatorKey.currentContext ?? context;
+  Future<void> _openHttpDetail(NetworkTrafficEntry entry) =>
+      _openDetailSheet((_) => NetworkTrafficEntryDetail(entry: entry));
 
-  Future<void> _openHttpDetail(NetworkTrafficEntry entry) async {
-    setState(() {
-      _panelVisible = false;
-      _detailVisible = true;
-    });
+  Future<void> _openWsDetail(WsLogEvent event) =>
+      _openDetailSheet((_) => WsEntryDetailSheet(event: event));
 
-    final ctx = _sheetContext;
-    await showModalBottomSheet(
-      context: ctx,
-      useRootNavigator: true,
+  /// Same as [showModalBottomSheet], but keeps the route so that
+  /// [DraggableDebugOverlay.onSheetPushed] can move the overlay below it.
+  Future<void> _openDetailSheet(WidgetBuilder builder) async {
+    final ctx = widget.navigatorKey.currentContext ?? context;
+    final navigator = Navigator.of(ctx, rootNavigator: true);
+    final localizations = MaterialLocalizations.of(ctx);
+    final route = ModalBottomSheetRoute<void>(
+      builder: builder,
+      capturedThemes: InheritedTheme.capture(from: ctx, to: navigator.context),
       isScrollControlled: true,
       useSafeArea: true,
+      barrierLabel: localizations.scrimLabel,
+      barrierOnTapHint: localizations.scrimOnTapHint(localizations.bottomSheetLabel),
+      modalBarrierColor: Theme.of(ctx).bottomSheetTheme.modalBarrierColor,
       backgroundColor: InspectorColors.background,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -70,41 +80,10 @@ class _DraggableDebugOverlayState extends State<DraggableDebugOverlay> with Sing
       constraints: BoxConstraints(
         maxHeight: (MediaQuery.of(ctx).size.height - 50.0) * 0.95,
       ),
-      builder: (_) => NetworkTrafficEntryDetail(entry: entry),
     );
-
-    if (!mounted) return;
-    setState(() {
-      _detailVisible = false;
-    });
-  }
-
-  Future<void> _openWsDetail(WsLogEvent event) async {
-    setState(() {
-      _panelVisible = false;
-      _detailVisible = true;
-    });
-
-    final ctx = _sheetContext;
-    await showModalBottomSheet(
-      context: ctx,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      useSafeArea: true,
-      backgroundColor: InspectorColors.background,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      constraints: BoxConstraints(
-        maxHeight: (MediaQuery.of(ctx).size.height - 50.0) * 0.95,
-      ),
-      builder: (_) => WsEntryDetailSheet(event: event),
-    );
-
-    if (!mounted) return;
-    setState(() {
-      _detailVisible = false;
-    });
+    final closed = navigator.push(route);
+    widget.onSheetPushed?.call(route);
+    await closed;
   }
 
   @override
@@ -157,13 +136,11 @@ class _DraggableDebugOverlayState extends State<DraggableDebugOverlay> with Sing
                       _panelOffset.dy.clamp(safeTop, eyeMaxYForClose),
                     );
                     _panelVisible = false;
-                    _detailVisible = false;
                   }),
                   onDisableDebug: () {
                     widget.onDisable?.call();
                     setState(() {
                       _panelVisible = false;
-                      _detailVisible = false;
                     });
                   },
                   onClearLogs: widget.debugBus.clear,
@@ -175,7 +152,7 @@ class _DraggableDebugOverlayState extends State<DraggableDebugOverlay> with Sing
                   ),
                 ),
               ),
-              if (!_panelVisible && !_detailVisible) Positioned(
+              if (!_panelVisible) Positioned(
                 left: _floatingOffset.dx,
                 top: _floatingOffset.dy,
                 child: _FloatingButton(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'details/draggable_debug_overlay.dart';
 
@@ -76,9 +78,35 @@ class _NetworkTrafficOverlayState extends State<NetworkTrafficOverlay> {
         navigatorKey: widget.navigatorKey,
         // Enable the WebSocket tab in the overlay panel.
         showWebSocketLogs: true,
+        onSheetPushed: _keepOverlayBelow,
       ),
     );
     overlay.insert(_overlayEntry!);
+  }
+
+  /// Keeps the overlay below [route], so a detail sheet covers the panel.
+  ///
+  /// The navigator puts extra overlay entries back on top when a route is pushed
+  /// and again when its enter animation ends, so the move is done both times.
+  void _keepOverlayBelow(ModalRoute<void> route) {
+    _moveOverlayBelow(route);
+    route.animation?.addStatusListener((status) {
+      if (status != AnimationStatus.completed) return;
+      // Runs after the navigator has reordered its entries, but before the
+      // frame is built, so the panel never shows above the sheet.
+      scheduleMicrotask(() => _moveOverlayBelow(route));
+    });
+  }
+
+  /// Moves the overlay within a single frame, which preserves its state.
+  void _moveOverlayBelow(ModalRoute<void> route) {
+    final entry = _overlayEntry;
+    final overlay = widget.navigatorKey.currentState?.overlay;
+    if (entry == null || overlay == null || !route.isActive) return;
+    // A sheet on another navigator is already above this overlay.
+    if (route.navigator?.overlay != overlay) return;
+    entry.remove();
+    overlay.insert(entry, below: route.overlayEntries.first);
   }
 
   void _markOverlayNeedsBuild() {
