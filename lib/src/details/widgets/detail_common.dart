@@ -31,7 +31,10 @@ class _DebugCodeBlockState extends State<DebugCodeBlock> {
           padding: const EdgeInsets.fromLTRB(12, 12, 0, 12),
           decoration: BoxDecoration(
             // Opaque, so the code stays readable on a light sheet too.
-            color: Color.alphaBlend(InspectorColors.cardColor, InspectorColors.background),
+            color: Color.alphaBlend(
+              InspectorColors.cardColor,
+              InspectorColors.background,
+            ),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: InspectorColors.divider),
           ),
@@ -68,7 +71,11 @@ class _DebugCodeBlockState extends State<DebugCodeBlock> {
             padding: const EdgeInsets.all(4),
             constraints: const BoxConstraints.tightFor(width: 28, height: 28),
             tooltip: 'Copy',
-            icon: const Icon(Icons.copy_rounded, color: InspectorColors.iconColor, size: 16),
+            icon: const Icon(
+              Icons.copy_rounded,
+              color: InspectorColors.iconColor,
+              size: 16,
+            ),
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: widget.text));
             },

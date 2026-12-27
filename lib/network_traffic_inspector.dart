@@ -1,4 +1,5 @@
-library network_traffic_inspector;
+/// A floating HTTP and WebSocket debug overlay for Flutter apps.
+library;
 
 export 'src/network_traffic_overlay.dart';
 export 'src/network/network_debug_bus.dart';

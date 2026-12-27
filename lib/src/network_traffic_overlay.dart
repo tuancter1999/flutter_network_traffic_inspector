@@ -7,7 +7,7 @@ import 'details/draggable_debug_overlay.dart';
 ///
 /// [navigatorKey] must be the same key assigned to your app's
 /// `MaterialApp.navigatorKey`, so this widget can locate that Navigator's
-/// Overlay — and so [DraggableDebugOverlay] can push bottom sheets via that
+/// Overlay — and so the log panel can push bottom sheets via that
 /// same Navigator (`showModalBottomSheet` requires a context that is a
 /// descendant of a real `Navigator`; a bare `Overlay` is not enough):
 ///
@@ -24,10 +24,19 @@ import 'details/draggable_debug_overlay.dart';
 /// );
 /// ```
 class NetworkTrafficOverlay extends StatefulWidget {
+  /// Whether the floating button and panel are shown.
+  ///
+  /// The close button of the panel hides both until the app restarts, or until
+  /// this changes to `false` and back to `true`.
   final bool enabled;
+
+  /// The key passed to `MaterialApp.navigatorKey`.
   final GlobalKey<NavigatorState> navigatorKey;
+
+  /// The app content, given by `MaterialApp.builder`.
   final Widget? child;
 
+  /// Creates the overlay host.
   const NetworkTrafficOverlay({
     super.key,
     required this.enabled,
@@ -78,6 +87,7 @@ class _NetworkTrafficOverlayState extends State<NetworkTrafficOverlay> {
         navigatorKey: widget.navigatorKey,
         // Enable the WebSocket tab in the overlay panel.
         showWebSocketLogs: true,
+        onDisable: _removeOverlay,
         onSheetPushed: _keepOverlayBelow,
       ),
     );

@@ -13,7 +13,7 @@ final _navigatorKey = GlobalKey<NavigatorState>();
 
 void main() {
   // Optional: how many log entries to keep (defaults: 80 HTTP, 250 WebSocket).
-  NetworkDebugBus.initConfiguration(maxLengthHttp: 200, maxLengthWs: 1000);
+  NetworkDebugBus.initConfiguration(maxLengthHttp: 80, maxLengthWs: 250);
 
   _dio = Dio(BaseOptions(baseUrl: 'https://jsonplaceholder.typicode.com'));
   if (kDebugMode) {
@@ -35,8 +35,8 @@ class MyApp extends StatelessWidget {
       navigatorKey: _navigatorKey,
       home: const _HomePage(),
       builder: (context, child) => NetworkTrafficOverlay(
-        // Remove or set to false in release builds.
-        enabled: true,//kDebugMode
+        // Show|Hide the NetworkTrafficOverlay.
+        enabled: true, //kDebugMode
         navigatorKey: _navigatorKey,
         child: child,
       ),
@@ -111,8 +111,7 @@ class _HomePageState extends State<_HomePage> {
         },
         onError: (Object error) {
           NetworkDebugBus.instance.addWs(
-            WsLogEvent(_wsUrl, WsEventType.error,
-                data: error.toString()),
+            WsLogEvent(_wsUrl, WsEventType.error, data: error.toString()),
           );
           if (mounted) setState(() => _socket = null);
         },
@@ -183,24 +182,28 @@ class _HomePageState extends State<_HomePage> {
               const _SectionHeader('Dio (HTTP)'),
               const SizedBox(height: 8),
               FilledButton(
-                  onPressed: _dioPosts,
-                  child: const Text('GET /posts  (200)')),
+                onPressed: _dioPosts,
+                child: const Text('GET /posts  (200)'),
+              ),
               const SizedBox(height: 8),
               FilledButton.tonal(
-                  onPressed: _dioNotFound,
-                  child: const Text('GET /not-found  (404)')),
+                onPressed: _dioNotFound,
+                child: const Text('GET /not-found  (404)'),
+              ),
 
               // ── package:http ───────────────────────────────────────────────
               const SizedBox(height: 28),
               const _SectionHeader('package:http'),
               const SizedBox(height: 8),
               FilledButton(
-                  onPressed: _httpGet,
-                  child: const Text('GET /todos/1  (200)')),
+                onPressed: _httpGet,
+                child: const Text('GET /todos/1  (200)'),
+              ),
               const SizedBox(height: 8),
               FilledButton.tonal(
-                  onPressed: _httpPost,
-                  child: const Text('POST /posts  (201)')),
+                onPressed: _httpPost,
+                child: const Text('POST /posts  (201)'),
+              ),
 
               // ── WebSocket ──────────────────────────────────────────────────
               const SizedBox(height: 28),

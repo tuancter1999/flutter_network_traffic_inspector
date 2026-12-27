@@ -9,7 +9,11 @@ import '../../style/inspector_text_styles.dart';
 class InspectorDetailSheet extends StatelessWidget {
   final Widget header;
   final Widget body;
-  const InspectorDetailSheet({super.key, required this.header, required this.body});
+  const InspectorDetailSheet({
+    super.key,
+    required this.header,
+    required this.body,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -35,16 +39,25 @@ class InspectorDetailSheet extends StatelessWidget {
               IconButton(
                 tooltip: 'Close',
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close, color: InspectorColors.unselectColor, size: 20),
+                icon: const Icon(
+                  Icons.close,
+                  color: InspectorColors.unselectColor,
+                  size: 20,
+                ),
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.tightFor(width: 36, height: 36),
-                style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+                constraints:
+                    const BoxConstraints.tightFor(width: 36, height: 36),
+                style: const ButtonStyle(
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
               ),
             ],
           ),
         ),
         Expanded(child: body),
-        SizedBox(height: MediaQuery.of(context).padding.bottom + 5.0), //BottomSafe
+        SizedBox(
+          height: MediaQuery.of(context).padding.bottom + 5.0,
+        ), //BottomSafe
       ],
     );
   }
@@ -78,7 +91,10 @@ class InspectorKeyValueRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 16,
         children: [
-          SizedBox(width: 112, child: Text(label, style: InspectorTextStyles.label)),
+          SizedBox(
+            width: 112,
+            child: Text(label, style: InspectorTextStyles.label),
+          ),
           Expanded(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,7 +104,8 @@ class InspectorKeyValueRow extends StatelessWidget {
                 Expanded(
                   child: SelectableText(
                     value,
-                    style: InspectorTextStyles.body2.copyWith(color: valueColor),
+                    style:
+                        InspectorTextStyles.body2.copyWith(color: valueColor),
                   ),
                 ),
               ],

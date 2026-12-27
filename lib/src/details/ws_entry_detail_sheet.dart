@@ -50,7 +50,9 @@ class _WsEntryDetailSheetState extends State<WsEntryDetailSheet> {
     final isBinary = data is List<int>;
     final json = isBinary ? null : _encodeJson(data);
     final kind = isBinary ? 'Binary' : (json != null ? 'JSON' : 'Text');
-    final text = json != null ? NetworkTrafficHelper.toPrettyJson(data) : data.toString();
+    final text = json != null
+      ? NetworkTrafficHelper.toPrettyJson(data)
+      : data.toString();
     final bytes = isBinary
       ? data.length
       : utf8.encode(data is String ? data : json ?? text).length;
@@ -62,7 +64,10 @@ class _WsEntryDetailSheetState extends State<WsEntryDetailSheet> {
           const Text('Data', style: InspectorTextStyles.section),
           const SizedBox(width: 6),
           Expanded(
-            child: Text('· $kind · ${NetworkTrafficHelper.formatSize(bytes)}', style: InspectorTextStyles.caption),
+            child: Text(
+              '· $kind · ${NetworkTrafficHelper.formatSize(bytes)}',
+              style: InspectorTextStyles.caption,
+            ),
           ),
         ],
       ),

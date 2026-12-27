@@ -115,8 +115,7 @@ class NetworkTrafficEntryDetail extends StatelessWidget {
     final statusText = status == null
         ? (entry.hasError ? 'ERR' : 'Pending')
         : '$status ${_reasonPhrase(status)}'.trim();
-    final contentType =
-        _header(response?.headers, 'content-type') ??
+    final contentType = _header(response?.headers, 'content-type') ??
         _header(request.headers, 'content-type');
 
     return ListView(

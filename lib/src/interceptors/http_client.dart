@@ -18,6 +18,8 @@ import '../network/network_debug_bus.dart';
 class DebugHttpClient extends http.BaseClient {
   final http.Client _inner;
 
+  /// Creates a client that sends requests through [inner], or a new
+  /// [http.Client] if omitted.
   DebugHttpClient({http.Client? inner}) : _inner = inner ?? http.Client();
 
   @override

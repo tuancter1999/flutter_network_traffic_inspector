@@ -106,83 +106,118 @@ class _DraggableDebugOverlayState extends State<DraggableDebugOverlay> with Sing
             clipBehavior: Clip.none,
             children: [
               const IgnorePointer(ignoring: true, child: SizedBox.expand()),
-              if (_panelVisible) Positioned(
-                left: _panelOffset.dx,
-                top: _panelOffset.dy,
-                width: constraints.maxWidth - (_panelEdgePadding * 2),
-                child: _MovableOverlayPanel(
-                  height: _panelHeight,
-                  onDrag: (delta) {
-                    setState(() {
-                      final next = _panelOffset + delta;
-                      _panelOffset = Offset(
-                        next.dx.clamp(_panelEdgePadding, _panelEdgePadding),
-                        next.dy.clamp(safeTop, panelMaxY),
-                      );
-                    });
-                  },
-                  onResize: (deltaDy) {
-                    setState(() {
-                      _panelHeight = (_panelHeight + deltaDy)
-                          .clamp(220.0, constraints.maxHeight * 0.85);
-                    });
-                  },
-                  onClose: () => setState(() {
-                    final eyeMaxYForClose = constraints.maxHeight - widget.floatingSize - _eyeEdgePadding;
-                    _floatingOffset = Offset(
-                      _floatingOffset.dx,
-                      _panelOffset.dy.clamp(safeTop, eyeMaxYForClose),
-                    );
-                    _panelVisible = false;
-                  }),
-                  onDisableDebug: () {
-                    widget.onDisable?.call();
-                    setState(() {
-                      _panelVisible = false;
-                    });
-                  },
-                  onClearLogs: NetworkDebugBus.instance.clear,
-                  child: DebugOverlayPanel(
-                    onHttpSelect: _openHttpDetail,
-                    onWsSelect: _openWsDetail,
-                    showWebSocketLogs: widget.showWebSocketLogs,
-                  ),
+              if (_panelVisible)
+                _buildOverlayPanel(
+                  maxWidth: constraints.maxWidth,
+                  maxHeight: constraints.maxHeight,
+                  safeTop: safeTop,
+                  eyeMaxY: eyeMaxY,
+                  panelMaxY: panelMaxY,
                 ),
-              ),
-              if (!_panelVisible) Positioned(
-                left: _floatingOffset.dx,
-                top: _floatingOffset.dy,
-                child: _FloatingButton(
-                  diameter: widget.floatingSize,
-                  background: widget.floatingColor,
-                  iconColor: widget.floatingIconColor,
-                  onTap: () {
-                    setState(() {
-                      final desiredTop = (_floatingOffset.dy - 60).clamp(safeTop, panelMaxY);
-                      _panelOffset = Offset(_panelEdgePadding, desiredTop.toDouble());
-                      _panelVisible = true;
-                    });
-                  },
-                  onDragUpdate: (details) {
-                    setState(() {
-                      _floatingOffset += details.delta;
-                    });
-                  },
-                  onDragEnd: () {
-                    final shouldSnapLeft = _floatingOffset.dx < constraints.maxWidth / 2;
-                    final snappedX = shouldSnapLeft
-                      ? _eyeEdgePadding
-                      : max(_eyeEdgePadding, eyeMaxX);
-                    setState(() {
-                      _floatingOffset = Offset(snappedX, _floatingOffset.dy.clamp(safeTop, eyeMaxY));
-                    });
-                  },
+              if (!_panelVisible)
+                _buildFloatButton(
+                  maxWidth: constraints.maxWidth,
+                  safeTop: safeTop,
+                  eyeMaxX: eyeMaxX,
+                  eyeMaxY: eyeMaxY,
+                  panelMaxY: panelMaxY,
                 ),
-              ),
             ],
           ),
         );
       },
+    );
+  }
+
+  Widget _buildOverlayPanel({
+    required double maxWidth,
+    required double maxHeight,
+    required double safeTop,
+    required double eyeMaxY,
+    required double panelMaxY,
+  }) {
+    return Positioned(
+      left: _panelOffset.dx,
+      top: _panelOffset.dy,
+      width: maxWidth - (_panelEdgePadding * 2),
+      child: _MovableOverlayPanel(
+        height: _panelHeight,
+        onDrag: (delta) {
+          setState(() {
+            final next = _panelOffset + delta;
+            _panelOffset = Offset(
+              next.dx.clamp(_panelEdgePadding, _panelEdgePadding),
+              next.dy.clamp(safeTop, panelMaxY),
+            );
+          });
+        },
+        onResize: (deltaDy) {
+          setState(() {
+            _panelHeight = (_panelHeight + deltaDy).clamp(220.0, maxHeight * 0.85);
+          });
+        },
+        onClose: () => setState(() {
+          _floatingOffset = Offset(
+            _floatingOffset.dx,
+            _panelOffset.dy.clamp(safeTop, eyeMaxY),
+          );
+          _panelVisible = false;
+        }),
+        onDisableDebug: () {
+          widget.onDisable?.call();
+          setState(() {
+            _panelVisible = false;
+          });
+        },
+        onClearLogs: NetworkDebugBus.instance.clear,
+        child: DebugOverlayPanel(
+          onHttpSelect: _openHttpDetail,
+          onWsSelect: _openWsDetail,
+          showWebSocketLogs: widget.showWebSocketLogs,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFloatButton({
+    required double maxWidth,
+    required double safeTop,
+    required double eyeMaxX,
+    required double eyeMaxY,
+    required double panelMaxY,
+  }) {
+    return Positioned(
+      left: _floatingOffset.dx,
+      top: _floatingOffset.dy,
+      child: _FloatingButton(
+        diameter: widget.floatingSize,
+        background: widget.floatingColor,
+        iconColor: widget.floatingIconColor,
+        onTap: () {
+          setState(() {
+            final desiredTop = (_floatingOffset.dy - 60).clamp(safeTop, panelMaxY);
+            _panelOffset = Offset(_panelEdgePadding, desiredTop.toDouble());
+            _panelVisible = true;
+          });
+        },
+        onDragUpdate: (details) {
+          setState(() {
+            _floatingOffset += details.delta;
+          });
+        },
+        onDragEnd: () {
+          final shouldSnapLeft = _floatingOffset.dx < maxWidth / 2;
+          final snappedX = shouldSnapLeft
+            ? _eyeEdgePadding
+            : max(_eyeEdgePadding, eyeMaxX);
+          setState(() {
+            _floatingOffset = Offset(
+              snappedX,
+              _floatingOffset.dy.clamp(safeTop, eyeMaxY),
+            );
+          });
+        },
+      ),
     );
   }
 }
@@ -223,61 +258,89 @@ class _MovableOverlayPanel extends StatelessWidget {
           constraints: BoxConstraints(minHeight: 220, maxHeight: height),
           child: Column(
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    onPressed: onDisableDebug,
-                    icon: const Icon(Icons.close, color: InspectorColors.unselectColor, size: 18),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-                    style: _compactButton,
-                  ),
-                  const Expanded(
-                    child: Center(
-                      child: Text('HTTP Requests', style: InspectorTextStyles.title),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: onClose,
-                    icon: const Icon(Icons.close_fullscreen, color: InspectorColors.unselectColor, size: 18),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-                    style: _compactButton,
-                  ),
-                ],
-              ),
+              _buildHeader(),
               Expanded(child: child),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const SizedBox(width: 32),
-                  GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onPanUpdate: (d) => onResize(d.delta.dy),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 30),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: InspectorColors.border,
-                          borderRadius: BorderRadius.circular(5),
-                        ),
-                        child: SizedBox(width: 38, height: 4),
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: onClearLogs,
-                    icon: const Icon(Icons.delete_outline, color: InspectorColors.unselectColor, size: 18),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-                    style: _compactButton,
-                  ),
-                ],
-              ),
+              _buildFooter(),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return Row(
+      children: [
+        IconButton(
+          onPressed: onDisableDebug,
+          icon: const Icon(
+            Icons.close,
+            color: InspectorColors.unselectColor,
+            size: 18,
+          ),
+          padding: EdgeInsets.zero,
+          constraints:
+          const BoxConstraints.tightFor(width: 32, height: 32),
+          style: _compactButton,
+        ),
+        const Expanded(
+          child: Center(
+            child: Text(
+              'HTTP Requests',
+              style: InspectorTextStyles.title,
+            ),
+          ),
+        ),
+        IconButton(
+          onPressed: onClose,
+          icon: const Icon(
+            Icons.close_fullscreen,
+            color: InspectorColors.unselectColor,
+            size: 18,
+          ),
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+          style: _compactButton,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFooter() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        const SizedBox(width: 32),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onPanUpdate: (d) => onResize(d.delta.dy),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: 12,
+              horizontal: 30,
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: InspectorColors.border,
+                borderRadius: BorderRadius.circular(5),
+              ),
+              child: SizedBox(width: 38, height: 4),
+            ),
+          ),
+        ),
+        IconButton(
+          onPressed: onClearLogs,
+          icon: const Icon(
+            Icons.delete_outline,
+            color: InspectorColors.unselectColor,
+            size: 18,
+          ),
+          padding: EdgeInsets.zero,
+          constraints:
+          const BoxConstraints.tightFor(width: 32, height: 32),
+          style: _compactButton,
+        ),
+      ],
     );
   }
 }
@@ -309,7 +372,7 @@ class _FloatingButton extends StatelessWidget {
         width: diameter,
         height: diameter,
         decoration: BoxDecoration(
-          color: background.withValues(alpha:0.9),
+          color: background.withValues(alpha: 0.9),
           shape: BoxShape.circle,
           boxShadow: const [
             BoxShadow(

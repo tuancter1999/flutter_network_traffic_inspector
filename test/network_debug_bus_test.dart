@@ -73,7 +73,8 @@ void main() {
 
   test('negative limits throw and leave the configuration unchanged', () {
     expect(
-      () => NetworkDebugBus.initConfiguration(maxLengthHttp: 5, maxLengthWs: -1),
+      () =>
+          NetworkDebugBus.initConfiguration(maxLengthHttp: 5, maxLengthWs: -1),
       throwsRangeError,
     );
     expect(

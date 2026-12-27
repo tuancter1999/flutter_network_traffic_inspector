@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import '../network/network_debug_bus.dart';
 
-/// [NetworkTrafficInterceptor] that feeds HTTP requests/responses into [NetworkDebugBus.instance].
+/// Dio [Interceptor] that feeds HTTP requests/responses into [NetworkDebugBus.instance].
 ///
 /// Add to your [Dio] instance during app initialisation:
 /// ```dart
@@ -29,7 +29,7 @@ class NetworkTrafficInterceptor extends Interceptor {
     final id = response.requestOptions.extra['__debug_id'] as String?;
     final start = response.requestOptions.extra['__start'] as int?;
     final duration =
-    start != null ? DateTime.now().millisecondsSinceEpoch - start : null;
+        start != null ? DateTime.now().millisecondsSinceEpoch - start : null;
     if (id != null) {
       NetworkDebugBus.instance.completeRequest(
         id,
@@ -48,18 +48,19 @@ class NetworkTrafficInterceptor extends Interceptor {
   void onError(DioException err, ErrorInterceptorHandler handler) {
     final id = err.requestOptions.extra['__debug_id'] as String?;
     final start = err.requestOptions.extra['__start'] as int?;
-    final duration =
-    start != null ? DateTime.now().millisecondsSinceEpoch - start : null;
+    final duration = start != null
+        ? DateTime.now().millisecondsSinceEpoch - start
+        : null;
     if (id != null) {
       NetworkDebugBus.instance.completeRequest(
         id,
         response: err.response != null
-        ? NetworkResponse(
-          statusCode: err.response!.statusCode ?? 0,
-          body: err.response!.data,
-          headers: _flatten(err.response!.headers),
-        )
-        : null,
+          ? NetworkResponse(
+            statusCode: err.response!.statusCode ?? 0,
+            body: err.response!.data,
+            headers: _flatten(err.response!.headers),
+          )
+          : null,
         errorMessage: err.message,
         durationMs: duration,
       );

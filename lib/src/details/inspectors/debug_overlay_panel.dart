@@ -159,7 +159,10 @@ class _FilterDropdownState<T> extends State<_FilterDropdown<T>> {
                         _toggleDropdown();
                       },
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.start,
@@ -168,8 +171,12 @@ class _FilterDropdownState<T> extends State<_FilterDropdown<T>> {
                             Text(
                               option.label,
                               style: isSelected
-                                ? InspectorTextStyles.caption.copyWith(color: InspectorColors.selectColor)
-                                : InspectorTextStyles.hintText.copyWith(color: InspectorColors.unselectColor),
+                                ? InspectorTextStyles.caption.copyWith(
+                                  color: InspectorColors.selectColor,
+                                )
+                                : InspectorTextStyles.hintText.copyWith(
+                                  color: InspectorColors.unselectColor,
+                                ),
                             ),
                             if (isSelected)
                               const Icon(
@@ -218,7 +225,11 @@ class _FilterDropdownState<T> extends State<_FilterDropdown<T>> {
                 style: InspectorTextStyles.body2,
               ),
               const SizedBox(width: 4),
-              const Icon(Icons.arrow_drop_down, color: InspectorColors.selectColor, size: 16),
+              const Icon(
+                Icons.arrow_drop_down,
+                color: InspectorColors.selectColor,
+                size: 16,
+              ),
             ],
           ),
         ),
@@ -240,7 +251,11 @@ class _LogSearchField extends StatelessWidget {
       decoration: InputDecoration(
         prefixIcon: const Padding(
           padding: EdgeInsets.only(left: 8, right: 3),
-          child: Icon(Icons.search, color: InspectorColors.prefixColor, size: 14),
+          child: Icon(
+            Icons.search,
+            color: InspectorColors.prefixColor,
+            size: 14,
+          ),
         ),
         prefixIconConstraints: const BoxConstraints(
           minWidth: 20,

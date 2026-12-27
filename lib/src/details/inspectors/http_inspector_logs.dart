@@ -2,7 +2,7 @@ part of 'debug_overlay_panel.dart';
 
 class _HttpInspectorLogs extends StatefulWidget {
   final OnHttpSelect onHttpSelect;
-  const _HttpInspectorLogs({super.key, required this.onHttpSelect});
+  const _HttpInspectorLogs({required this.onHttpSelect});
 
   @override
   State<_HttpInspectorLogs> createState() => _HttpInspectorLogsState();
@@ -100,7 +100,9 @@ class _HttpInspectorLogsState extends State<_HttpInspectorLogs> {
     }
     return ListView.builder(
       padding: const EdgeInsets.all(8),
-      itemBuilder: (_, i) => _HttpLogTile(entry: filtered[i], onTap: widget.onHttpSelect),
+      itemBuilder: (_, i) {
+        return _HttpLogTile(entry: filtered[i], onTap: widget.onHttpSelect);
+      },
       itemCount: filtered.length,
     );
   }
@@ -136,7 +138,10 @@ class _HttpLogTile extends StatelessWidget {
               InspectorColors.statusColor(status, hasError: hasError),
             ),
             if (durationMs != null)
-              InspectorPill('${durationMs}ms', InspectorColors.statusColor(null)),
+              InspectorPill(
+                '${durationMs}ms',
+                InspectorColors.statusColor(null),
+              ),
           ],
         ),
         Text(
